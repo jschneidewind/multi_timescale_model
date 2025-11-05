@@ -274,12 +274,12 @@ def generate_dataset():
 
     # Read in experiments
     results = read_in_experiments_multiprocessing(
-        keywords,
-        directory,
         dataset,
         metadata_retrival_function_O2,
         raw_data_reading_function_O2,
         processing_function_O2,
+        keywords = keywords,
+        directory = directory
     )
 
     # Adding post-processing step to average reproductions

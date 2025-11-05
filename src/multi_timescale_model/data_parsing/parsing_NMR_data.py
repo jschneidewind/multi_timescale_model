@@ -160,12 +160,12 @@ def generate_dataset():
 
     # Read in experiments
     results = read_in_experiments_multiprocessing(
-        keywords,
-        directory,
         dataset,
         metadata_retrival_function_NMR,
         raw_data_reading_function_NMR,
         processing_function_NMR,
+        keywords = keywords,
+        directory = directory
     )
 
     # Save the dataset to HDF5 for future use
