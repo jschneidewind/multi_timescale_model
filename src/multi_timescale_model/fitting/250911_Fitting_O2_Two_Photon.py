@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from pyKES.database.database_experiments import ExperimentalDataset
-from pyKES.fitting_ODE import Fitting_Model, resolve_experiment_attributes, square_loss_time_series
+from pyKES.fitting_ODE import Fitting_Model, resolve_experiment_attributes, square_loss_time_series, square_loss_time_series_normalized
 
 from multi_timescale_model.mechanisms import TWO_PHOTON_MECHANISM 
 
@@ -52,7 +52,7 @@ def main():
         'times': 'processed_data/time_s',
     }
 
-    model.loss_function = square_loss_time_series
+    model.loss_function = square_loss_time_series_normalized
 
     model.optimize()
 

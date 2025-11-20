@@ -24,6 +24,7 @@ def metadata_retrival_function_O2(file_name, overview_df):
 
     metadata_dict = metadata_retrival_function_general(file_name, overview_df)
     metadata_dict['photon_flux'] = metadata_dict['power'] * 1.32E+18 # Taken from EES 2021, based on actinometry
+    metadata_dict['concentration [uM]'] = metadata_dict['concentration [M]'] * 1E+6
 
     return metadata_dict
 
@@ -122,7 +123,7 @@ def processing_function_O2(raw_data_dict, metadata_dict):
     feature_O2 = raw_data_dict['O2_concentration'][idx[1]+1:idx[2]] - pre_feature_average_O2
 
     # Normalize O2 amount based on concentration of starting material
-    O2_normalized = feature_O2 / (metadata_dict['concentration [M]'] * 1e6) # 1e6 to convert O2 from uM to M
+    O2_normalized = feature_O2 / metadata_dict['concentration [uM]'] 
 
     # Storing data processed data dict
     processed_data_dict = {
@@ -181,11 +182,13 @@ def post_processing_function_O2(dataset):
                 'power': power,
                 'photon_flux': experiment.metadata['photon_flux'],
                 'concentration [M]': experiment.metadata['concentration [M]'],
+                'concentration [uM]': experiment.metadata['concentration [uM]'],
             },
             raw_data = {},
             processed_data = {
                 'time_s': experiment.processed_data['time_s'],
-                'O2_concentration_normalized': O2_data_mean
+                'O2_concentration_normalized': O2_data_mean,
+                'O2_concentration_uM': O2_data_mean * experiment.metadata['concentration [uM]'],
             }
         )   
 
@@ -286,11 +289,11 @@ def generate_dataset():
     post_processing_function_O2(dataset)
 
     # Save the dataset to HDF5 for future use
-    dataset.save_to_hdf5('data/250814_liquid_phase_O2.h5')
+    dataset.save_to_hdf5('data/251116_liquid_phase_O2.h5')
 
 def main():
 
-    loaded_dataset = ExperimentalDataset.load_from_hdf5('data/250814_liquid_phase_O2.h5')
+    loaded_dataset = ExperimentalDataset.load_from_hdf5('data/251116_liquid_phase_O2.h5')
 
     average_experiments = get_experiments_by_metadata(
         loaded_dataset.experiments, 
@@ -302,7 +305,7 @@ def main():
 
         plt.plot(
             experiment.processed_data['time_s'], 
-            experiment.processed_data['O2_concentration_normalized'], 
+            experiment.processed_data['O2_concentration_uM'], 
             '.',
             color = experiment.color,
             label = experiment.metadata['experiment_name']
@@ -313,5 +316,5 @@ def main():
 
 
 if __name__ == '__main__':
-    generate_dataset()
-    #main()
+    #generate_dataset()
+    main()

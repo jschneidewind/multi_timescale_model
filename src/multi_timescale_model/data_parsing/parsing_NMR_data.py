@@ -26,6 +26,8 @@ def metadata_retrival_function_NMR(file_name, overview_df):
     # Taken from EES 2021, based on actinometry, not correct for kinetic NMR data since QTH light source was used,
     # while actionmetry factor is 320 - 500 nm Lumatec.
 
+    metadata_dict['concentration [uM]'] = metadata_dict['concentration [M]'] * 1E+6
+ 
     return metadata_dict
 
 def raw_data_reading_function_NMR(file_name, metadata_dict): 
@@ -54,14 +56,18 @@ def processing_function_NMR(raw_data_dict, metadata_dict):
     nmr_data = []
     idx_mapping = {}
 
-
     for counter, column in enumerate(columns_of_interest):
         data_column = raw_data_dict[column][:-1] # leaving out last datapoint
         nmr_data.append(data_column)
-        idx_mapping[counter] = f'{columns_of_interest[column]}_normalized'
+        idx_mapping[counter] = columns_of_interest[column]
     
     nmr_data = np.asarray(nmr_data).T
     nmr_data_normalized = nmr_data / nmr_data.sum(axis = 1, keepdims=True)
+
+    concentration_M = metadata_dict['concentration [M]']
+    concentration_uM = concentration_M * 1E+6
+
+    nmr_data_uM = nmr_data_normalized * concentration_uM
 
     processed_data_dict = {
         'time_s': time_s,
@@ -69,8 +75,11 @@ def processing_function_NMR(raw_data_dict, metadata_dict):
     }
 
     for idx, compound in idx_mapping.items():
-         processed_data_dict[compound] = nmr_data_normalized[:, idx]
-         processed_data_dict[f'{compound}_initial'] = nmr_data_normalized[0, idx]
+         processed_data_dict[f'{compound}_normalized'] = nmr_data_normalized[:, idx]
+         processed_data_dict[f'{compound}_normalized_initial'] = nmr_data_normalized[0, idx]
+
+         processed_data_dict[f'{compound}_uM'] = nmr_data_uM[:, idx]
+         processed_data_dict[f'{compound}_uM_initial'] = nmr_data_uM[0, idx]
 
     return processed_data_dict
 
@@ -169,22 +178,22 @@ def generate_dataset():
     )
 
     # Save the dataset to HDF5 for future use
-    dataset.save_to_hdf5('data/250910_NMR_Kinetic_Data.h5')
+    dataset.save_to_hdf5('data/251116_NMR_Kinetic_Data.h5')
 
 
 def main():
 
-    loaded_dataset = ExperimentalDataset.load_from_hdf5('data/250910_NMR_Kinetic_Data.h5')
+    loaded_dataset = ExperimentalDataset.load_from_hdf5('data/251116_NMR_Kinetic_Data.h5')
     data = loaded_dataset.experiments['js_594']
 
     pp.pprint(data.processed_data)
 
-    plt.plot(data.processed_data['time_h'], data.processed_data['[F-cis]_normalized'], 'o-', label='[F-cis]')
-    plt.plot(data.processed_data['time_h'], data.processed_data['[A-trans]_normalized'], 'o-', label = '[A-trans]')
-    plt.plot(data.processed_data['time_h'], data.processed_data['[A-mono]_normalized'], 'o-', label = '[A-mono]')
+    plt.plot(data.processed_data['time_h'], data.processed_data['[F-cis]_uM'], 'o-', label='[F-cis]')
+    plt.plot(data.processed_data['time_h'], data.processed_data['[A-trans]_uM'], 'o-', label = '[A-trans]')
+    plt.plot(data.processed_data['time_h'], data.processed_data['[A-mono]_uM'], 'o-', label = '[A-mono]')
     plt.show()
 
 if __name__ == '__main__':
-    #generate_dataset()
-    main()
+    generate_dataset()
+    #main()
 
