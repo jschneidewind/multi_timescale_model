@@ -13,3 +13,33 @@ TWO_PHOTON_MECHANISM = [
     '[C] > [D] + [F] , k3',                            # Eq 6 
     '[D] > [F] + [O2] , k4'                            # Eq 7
 ]
+
+TWO_PHOTON_MECHANISM_WITH_EXCITED_STATES = [
+    '[A-Mono] > [A-Mono-excited], k1 ; hv_functionA',
+    '[A-Mono-excited] > [A-Mono], k2',
+    '[A-Mono-excited] > [A-Mono-Trans], k3',
+    '[A-Mono-excited] + [O2] > [X] , k4',
+    '[A-Mono-excited] + [A-Mono] > [B] , k5',
+    '[B] > 2 [A-Mono], k6',
+    '[B] > [B-excited], k1 ; hv_functionB',
+    '[B-excited] > [B], k7',
+    '[B-excited] > [C] , k8',
+    '[C] > [D] + [F] , k9',
+    '[D] > [F] + [O2] , k10',
+    '[A-Mono-Trans] > [A-Mono], k11'
+]
+
+TWO_PHOTON_MECHANISM_WITH_EXCITED_STATES_NO_HV_FUNCTIONS = [
+    '[A-Mono] > [A-Mono-excited], k1 ; hv1, sigma1',
+    '[A-Mono-excited] > [A-Mono], k2',
+    '[A-Mono-excited] > [A-Mono-Trans], k3',
+    '[A-Mono-excited] + [O2] > [X] , k4',
+    '[A-Mono-excited] + [A-Mono] > [B] , k5',
+    '[B] > 2 [A-Mono], k6',
+    '[B] > [B-excited], k1 ; hv1, sigma1',
+    '[B-excited] > [B], k7',
+    '[B-excited] > [C] , k8',
+    '[C] > [D] + [F] , k9',
+    '[D] > [F] + [O2] , k10',
+    '[A-Mono-Trans] > [A-Mono], k11'
+]

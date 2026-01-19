@@ -48,7 +48,7 @@ rate_constants_3 = {
 
 def main():
 
-    scaling_factor = 1000000000
+    scaling_factor = 10000000000
 
     reactions = ['[A] + [A] > [B], k1',
                  '[B] > [C], k2',

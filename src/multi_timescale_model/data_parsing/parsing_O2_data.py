@@ -25,6 +25,7 @@ def metadata_retrival_function_O2(file_name, overview_df):
     metadata_dict = metadata_retrival_function_general(file_name, overview_df)
     metadata_dict['photon_flux'] = metadata_dict['power'] * 1.32E+18 # Taken from EES 2021, based on actinometry
     metadata_dict['concentration [uM]'] = metadata_dict['concentration [M]'] * 1E+6
+    metadata_dict['concentration [mM]'] = metadata_dict['concentration [M]'] * 1E+3
 
     return metadata_dict
 
@@ -120,14 +121,23 @@ def processing_function_O2(raw_data_dict, metadata_dict):
         )
     
     feature_time = raw_data_dict['time'][idx[1]+1:idx[2]] - offset_corrected
-    feature_O2 = raw_data_dict['O2_concentration'][idx[1]+1:idx[2]] - pre_feature_average_O2
+    feature_O2 = raw_data_dict['O2_concentration'][idx[1]+1:idx[2]] - pre_feature_average_O2 # units of uM
 
     # Normalize O2 amount based on concentration of starting material
     O2_normalized = feature_O2 / metadata_dict['concentration [uM]'] 
 
+    # Convert to other concentration units
+    feature_O2_mM = feature_O2 / 1E+3  # uM to mM
+    feature_O2_M = feature_O2 / 1E+6    # uM to M
+
     # Storing data processed data dict
     processed_data_dict = {
         'time_s': feature_time,
+        '[A-mono]_M_initial': metadata_dict['concentration [M]'],
+        '[A-mono]_mM_initial': metadata_dict['concentration [mM]'],
+        '[A-mono]_uM_initial': metadata_dict['concentration [uM]'],
+        'O2_concentration_M': feature_O2_M,
+        'O2_concentration_mM': feature_O2_mM,
         'O2_concentration_uM': feature_O2,
         'O2_concentration_normalized': O2_normalized,
     }
@@ -171,6 +181,7 @@ def post_processing_function_O2(dataset):
         # Create average experiment
         average_experiment = Experiment(
             experiment_name = f"{power}_average",
+            group = 'O2_intensity_averages',
             raw_data_file = 'None',  # No raw data file for average
             color = experiment.color,
             metadata = {
@@ -182,12 +193,18 @@ def post_processing_function_O2(dataset):
                 'power': power,
                 'photon_flux': experiment.metadata['photon_flux'],
                 'concentration [M]': experiment.metadata['concentration [M]'],
+                'concentration [mM]': experiment.metadata['concentration [mM]'],
                 'concentration [uM]': experiment.metadata['concentration [uM]'],
             },
             raw_data = {},
             processed_data = {
                 'time_s': experiment.processed_data['time_s'],
                 'O2_concentration_normalized': O2_data_mean,
+                '[A-mono]_M_initial': experiment.metadata['concentration [M]'],
+                '[A-mono]_mM_initial': experiment.metadata['concentration [mM]'],
+                '[A-mono]_uM_initial': experiment.metadata['concentration [uM]'],
+                'O2_concentration_M': O2_data_mean * experiment.metadata['concentration [M]'],
+                'O2_concentration_mM': O2_data_mean * experiment.metadata['concentration [mM]'],
                 'O2_concentration_uM': O2_data_mean * experiment.metadata['concentration [uM]'],
             }
         )   
@@ -289,11 +306,11 @@ def generate_dataset():
     post_processing_function_O2(dataset)
 
     # Save the dataset to HDF5 for future use
-    dataset.save_to_hdf5('data/251116_liquid_phase_O2.h5')
+    dataset.save_to_hdf5('data/260115_liquid_phase_O2.h5')
 
 def main():
 
-    loaded_dataset = ExperimentalDataset.load_from_hdf5('data/251116_liquid_phase_O2.h5')
+    loaded_dataset = ExperimentalDataset.load_from_hdf5('data/260115_liquid_phase_O2.h5')
 
     average_experiments = get_experiments_by_metadata(
         loaded_dataset.experiments, 
@@ -316,5 +333,5 @@ def main():
 
 
 if __name__ == '__main__':
-    #generate_dataset()
-    main()
+    generate_dataset()
+    #main()

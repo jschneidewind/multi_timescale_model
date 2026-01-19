@@ -29,6 +29,21 @@ def merging_251116():
     #print(dataset.overview_df)
     pp.pprint(dataset.experiments.keys())
 
+def merging_260115():
+
+    ExperimentalDataset.merge_hdf5_files(
+        filenames = [
+            'data/260115_liquid_phase_O2.h5',
+            'data/260115_NMR_Kinetic_Data.h5'],
+        output_filename = 'data/260115_Combined_O2_NMR_Data.h5'
+    )
+
+    dataset = ExperimentalDataset.load_from_hdf5('data/260115_Combined_O2_NMR_Data.h5')
+
+    #print(dataset.overview_df)
+    pp.pprint(dataset.experiments.keys())
+
 if __name__ == '__main__':
     #merging_251115()
-    merging_251116()
+    #merging_251116()
+    merging_260115()
